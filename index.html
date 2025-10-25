@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الإمبراطور للتحكم عن بعد</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #fff;
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 157, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #b0b0b0;
+            font-size: 1.1em;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #ff0000, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #00ff9d, #6c63ff);
+        }
+
+        .btn-warning {
+            background: linear-gradient(90deg, #ffa500, #ff6b6b);
+        }
+
+        .btn-info {
+            background: linear-gradient(90deg, #007bff, #6c63ff);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #ff0000, #ff4500);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b0b0b0;
+            font-weight: bold;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(50, 50, 50, 0.8);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .result {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .generated-link {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 6px;
+            word-break: break-all;
+            font-family: monospace;
+            margin-bottom: 15px;
+        }
+
+        .devices-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .device-item {
+            background: rgba(50, 50, 50, 0.7);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .device-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .device-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            width: auto;
+        }
+
+        .terminal {
+            background: #000;
+            color: #00ff9d;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-bottom: 1px solid #333;
+        }
+
+        .progress {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            color: #b0b0b0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-list li:before {
+            content: "🔴 ";
+            color: #ff6b6b;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(0, 255, 157, 0.1);
+            border: 1px solid #00ff9d;
+            color: #00ff9d;
+        }
+
+        .message.error {
+            background: rgba(255, 61, 61, 0.1);
+            border: 1px solid #ff3d3d;
+            color: #ff3d3d;
+        }
+
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .permission-item {
+            background: rgba(255, 0, 0, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            background: rgba(255, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .stat-label {
+            color: #b0b0b0;
+            font-size: 0.9em;
+        }
+
+        /* تنسيقات التبديل بين الصفحات */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.3);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            border-bottom: 3px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* تنسيقات الأوامر المتقدمة */
+        .advanced-commands {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .command-category {
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .command-category h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .attack-tools {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tool-card {
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .tool-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .navigation-devices {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .nav-device {
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .nav-device h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .nav-device-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        /* تنسيقات وضع الاختراق الكامل */
+        .full-hack-mode {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .full-hack-mode h2 {
+            color: #ff0000;
+            margin-bottom: 15px;
+        }
+
+        .iphone-simulator {
+            background: #000;
+            border-radius: 40px;
+            padding: 30px 15px;
+            margin: 20px auto;
+            max-width: 320px;
+            border: 2px solid #444;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .iphone-notch {
+            background: #000;
+            width: 150px;
+            height: 30px;
+            border-radius: 0 0 20px 20px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .iphone-screen {
+            background: #111;
+            height: 600px;
+            border-radius: 30px;
+            padding: 50px 15px 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .iphone-status-bar {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+        }
+
+        .iphone-home-bar {
+            width: 100px;
+            height: 5px;
+            background: #fff;
+            border-radius: 5px;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .iphone-apps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .iphone-app {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px 5px;
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .iphone-wallpaper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: -1;
+        }
+
+        .attack-screens {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .attack-screen {
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .attack-screen h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .network-map {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .network-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .node-router {
+            background: linear-gradient(135deg, #ff0000, #ff6b6b);
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .node-device {
+            background: linear-gradient(135deg, #007bff, #6c63ff);
+        }
+
+        .node-phone {
+            background: linear-gradient(135deg, #00ff9d, #6c63ff);
+        }
+
+        .node-laptop {
+            background: linear-gradient(135deg, #ffa500, #ff6b6b);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-page="admin">لوحة الإدارة</div>
+            <div class="nav-tab" data-page="payload">إنشاء بايلود</div>
+            <div class="nav-tab" data-page="navigation">أجهزة الملاحة</div>
+            <div class="nav-tab" data-page="full-hack">الاختراق الكامل</div>
+            <div class="nav-tab" data-page="phone-spy">تجسس الهواتف</div>
+            <div class="nav-tab" data-page="network">هجمات الشبكات</div>
+        </div>
+
+        <!-- صفحة الإدارة -->
+        <div id="admin-page" class="page active">
+            <div class="header">
+                <div class="logo">نظام الإمبراطور</div>
+                <div class="subtitle">نظام التحكم عن بعد المتقدم - النسخة المحسنة</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="onlineCount">0</div>
+                    <div class="stat-label">الأجهزة النشطة</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">إجمالي الأجهزة</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="androidCount">0</div>
+                    <div class="stat-label">أجهزة أندرويد</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="iosCount">0</div>
+                    <div class="stat-label">أجهزة آيفون</div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <!-- قسم إنشاء البايلود -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>🔴</span>
+                        إنشاء بايلود التحكم
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">اسم البايلود</label>
+                        <input type="text" class="text-input" id="payloadName" value="System Security Update">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">نوع البايلود</label>
+                        <select class="text-input" id="payloadType">
+                            <option value="android">تطبيق أندرويد</option>
+                            <option value="ios">تطبيق آيفون</option>
+                            <option value="windows">ملف ويندوز</option>
+                            <option value="image">صورة مخفية</option>
+                            <option value="qr">رمز QR</option>
+                            <option value="document">مستند وورد</option>
+                            <option value="link">رابط مباشر</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">الصلاحيات المطلوبة</label>
+                        <div class="permissions-grid">
+                            <div class="permission-item">📱 الكاميرا</div>
+                            <div class="permission-item">🎤 الميكروفون</div>
+                            <div class="permission-item">📍 الموقع</div>
+                            <div class="permission-item">💾 التخزين</div>
+                            <div class="permission-item">📞 المكالمات</div>
+                            <div class="permission-item">✉️ الرسائل</div>
+                            <div class="permission-item">📞 جهات الاتصال</div>
+                            <div class="permission-item">📱 التطبيقات</div>
+                            <div class="permission-item">🔒 الإشعارات</div>
+                        </div>
+                    </div>
+
+                    <button class="btn" id="generatePayloadBtn">
+                        🚀 إنشاء البايلود
+                    </button>
+
+                    <div class="progress" id="progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">0%</div>
+                    </div>
+
+                    <div class="result" id="payloadResult">
+                        <div class="card-title">✅ البايلود جاهز</div>
+                        <div class="generated-link" id="generatedPayload"></div>
+                        <ul class="feature-list">
+                            <li>تثبيت تلقائي بدون إذن المستخدم</li>
+                            <li>صلاحيات كاملة على الجهاز</li>
+                            <li>اتصال مباشر مع لوحة التحكم</li>
+                            <li>عمل خفي في الخلفية</li>
+                            <li>مقاومة للحذف والاكتشاف</li>
+                        </ul>
+                        <div class="device-actions">
+                            <button class="btn btn-small" id="copyPayloadBtn">نسخ الرابط</button>
+                            <button class="btn btn-small btn-success" id="testPayloadBtn">اختبار البايلود</button>
+                            <button class="btn btn-small btn-warning" id="downloadPayloadBtn">تحميل البايلود</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم الأجهزة المتصلة -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>📱</span>
+                        الأجهزة المتصلة
+                    </div>
+
+                    <div class="devices-list" id="devicesList">
+                        <!-- سيتم إضافة الأجهزة هنا -->
+                    </div>
+
+                    <div class="terminal" id="terminal">
+                        <div class="log-entry">🚀 نظام الإمبراطور المحسن جاهز للعمل...</div>
+                        <div class="log-entry">📡 في انتظار اتصال الأجهزة...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم التحكم في الجهاز -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🎮</span>
+                    لوحة تحكم الجهاز المتقدمة
+                </div>
+
+                <div class="advanced-commands">
+                    <div class="command-category">
+                        <h3>📱 المراقبة الأساسية</h3>
+                        <button class="btn btn-small" onclick="executeCommand('cam')">📷 تشغيل الكاميرا</button>
+                        <button class="btn btn-small" onclick="executeCommand('mic')">🎤 تشغيل الميكروفون</button>
+                        <button class="btn btn-small" onclick="executeCommand('loc')">📍 الحصول على الموقع</button>
+                        <button class="btn btn-small" onclick="executeCommand('sms')">✉️ قراءة الرسائل</button>
+                    </div>
+                    <div class="command-category">
+                        <h3>📞 اتصالات الهاتف</h3>
+                        <button class="btn btn-small" onclick="executeCommand('call')">📞 تسجيل المكالمات</button>
+                        <button class="btn btn-small" onclick="executeCommand('contacts')">👥 جهات الاتصال</button>
+                        <button class="btn btn-small" onclick="executeCommand('call_logs')">📋 سجل المكالمات</button>
+                        <button class="btn btn-small" onclick="executeCommand('intercept')">📡 اعتراض المكالمات</button>
+                    </div>
+                    <div class="command-category">
+                        <h3>📁 نظام الملفات</h3>
+                        <button class="btn btn-small" onclick="executeCommand('files')">💾 استعراض الملفات</button>
+                        <button class="btn btn-small" onclick="executeCommand('download')">⬇️ تحميل الملفات</button>
+                        <button class="btn btn-small" onclick="executeCommand('upload')">⬆️ رفع الملفات</button>
+                        <button class="btn btn-small" onclick="executeCommand('delete')">🗑️ حذف الملفات</button>
+                    </div>
+                </div>
+
+                <div class="terminal" id="commandTerminal">
+                    <div class="log-entry">👉 اختر جهازاً من القائمة ثم استخدم الأزرار للتحكم</div>
+                </div>
+            </div>
+
+            <div class="message success" id="successMessage"></div>
+            <div class="message error" id="errorMessage"></div>
+        </div>
+
+        <!-- صفحة أجهزة الملاحة -->
+        <div id="navigation-page" class="page">
+            <div class="header">
+                <div class="logo">أجهزة الملاحة</div>
+                <div class="subtitle">مسح الشبكات والأجهزة القريبة</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>📡</span>
+                    مسح الأجهزة القريبة
+                </div>
+
+                <button class="btn btn-info" onclick="startNetworkScan()">بدء مسح الشبكة</button>
+                
+                <div class="progress hidden" id="networkScanProgress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="networkScanProgressFill"></div>
+                    </div>
+                    <div class="progress-text" id="networkScanProgressText">0%</div>
+                </div>
+
+                <div class="navigation-devices" id="nearbyDevices">
+                    <!-- سيتم إضافة الأجهزة القريبة هنا -->
+                </div>
+
+                <div class="terminal" id="navigationTerminal">
+                    <div class="log-entry">📡 جاهز لمسح الأجهزة القريبة...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>🌐</span>
+                    معلومات الشبكة
+                </div>
+
+                <div class="network-map" id="networkMap">
+                    <div class="network-node node-router">الراوتر</div>
+                    <div class="network-node node-device" style="top: 100px; left: 30%;">جهاز 1</div>
+                    <div class="network-node node-phone" style="top: 100px; left: 70%;">آيفون</div>
+                    <div class="network-node node-laptop" style="top: 180px; left: 20%;">لابتوب</div>
+                    <div class="network-node node-device" style="top: 180px; left: 50%;">جهاز 2</div>
+                    <div class="network-node node-phone" style="top: 180px; left: 80%;">أندرويد</div>
+                </div>
+
+                <div class="device-info">
+                    <div><strong>🌐 اسم الشبكة:</strong> <span id="networkName">Vodafone-5G</span></div>
+                    <div><strong>📶 القوة:</strong> <span id="networkStrength">قوي</span></div>
+                    <div><strong>🔒 الحماية:</strong> <span id="networkSecurity">WPA2</span></div>
+                    <div><strong>📱 الأجهزة:</strong> <span id="networkDevices">6 أجهزة</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة الاختراق الكامل -->
+        <div id="full-hack-page" class="page">
+            <div class="header">
+                <div class="logo">الاختراق الكامل</div>
+                <div class="subtitle">وضع الاختراق الشامل للشبكة والأجهزة</div>
+            </div>
+
+            <div class="full-hack-mode">
+                <h2>🚀 تفعيل وضع الاختراق الكامل</h2>
+                <p>هذا الوضع سيقوم باختراق كافة الأجهزة في الشبكة المستهدفة</p>
+                <button class="btn btn-danger" id="activateFullHack">تفعيل الاختراق الكامل</button>
+                
+                <div class="progress hidden" id="fullHackProgress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="fullHackProgressFill"></div>
+                    </div>
+                    <div class="progress-text" id="fullHackProgressText">0%</div>
+                </div>
+            </div>
+
+            <div class="iphone-simulator hidden" id="iphoneSimulator">
+                <div class="iphone-notch"></div>
+                <div class="iphone-screen">
+                    <div class="iphone-wallpaper"></div>
+                    <div class="iphone-status-bar">
+                        <span>12:30</span>
+                        <span>📶</span>
+                    </div>
+                    <div class="iphone-apps">
+                        <div class="iphone-app">
+                            <div>📱</div>
+                            <div>جهات الاتصال</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>✉️</div>
+                            <div>الرسائل</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>📞</div>
+                            <div>المكالمات</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>🌐</div>
+                            <div>المتصفح</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>📷</div>
+                            <div>الكاميرا</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>📸</div>
+                            <div>الصور</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>⚙️</div>
+                            <div>الإعدادات</div>
+                        </div>
+                        <div class="iphone-app">
+                            <div>📱</div>
+                            <div>App Store</div>
+                        </div>
+                    </div>
+                    <div class="iphone-home-bar"></div>
+                </div>
+            </div>
+
+            <div class="attack-screens">
+                <div class="attack-screen">
+                    <h3>📊 شاشة هجوم الشبكة</h3>
+                    <div class="terminal" style="height: 200px;">
+                        <div class="log-entry">🎯 جاري استهداف الشبكة: Vodafone-5G</div>
+                        <div class="log-entry">📡 جاري مسح الأجهزة المتصلة...</div>
+                        <div class="log-entry">✅ تم اكتشاف 6 أجهزة في الشبكة</div>
+                        <div class="log-entry">🔓 جاري اختراق جهاز آيفون...</div>
+                        <div class="log-entry">✅ تم اختراق جهاز آيفون بنجاح</div>
+                    </div>
+                </div>
+
+                <div class="attack-screen">
+                    <h3>📈 تقدم الهجوم</h3>
+                    <div class="terminal" style="height: 200px;">
+                        <div class="log-entry">📱 آيفون - 100% متصل</div>
+                        <div class="log-entry">📱 أندرويد - 85% جاري الاختراق</div>
+                        <div class="log-entry">💻 لابتوب - 70% جاري جمع البيانات</div>
+                        <div class="log-entry">🖥️ جهاز 1 - 60% جاري التحليل</div>
+                        <div class="log-entry">📟 جهاز 2 - 45% جاري المسح</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>🛡️</span>
+                    أدوات الحماية والتجنب
+                </div>
+
+                <div class="advanced-commands">
+                    <button class="btn btn-small btn-warning" onclick="activateStealthMode()">👻 تفعيل وضع التخفي</button>
+                    <button class="btn btn-small btn-info" onclick="encryptConnection()">🔐 تشفير الاتصال</button>
+                    <button class="btn btn-small btn-success" onclick="clearLogs()">🗑️ مسح السجلات</button>
+                    <button class="btn btn-small btn-danger" onclick="selfDestruct()">💣 التدمير الذاتي</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحات أخرى -->
+        <div id="payload-page" class="page">
+            <div class="header">
+                <div class="logo">إنشاء البايلود</div>
+                <div class="subtitle">إنشاء وتخصيص البايلودات للاختراق</div>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <span>🔧</span>
+                    صفحة إنشاء البايلود
+                </div>
+                <p>هذه الصفحة تحت التطوير...</p>
+            </div>
+        </div>
+
+        <div id="phone-spy-page" class="page">
+            <div class="header">
+                <div class="logo">تجسس الهواتف</div>
+                <div class="subtitle">أدوات تجسس الهواتف والاتصالات</div>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <span>📞</span>
+                    صفحة تجسس الهواتف
+                </div>
+                <p>هذه الصفحة تحت التطوير...</p>
+            </div>
+        </div>
+
+        <div id="network-page" class="page">
+            <div class="header">
+                <div class="logo">هجمات الشبكات</div>
+                <div class="subtitle">أدوات هجوم الشبكات والأنظمة</div>
+            </div>
+            <div class="card">
+                <div class="card-title">
+                    <span>🌐</span>
+                    صفحة هجمات الشبكات
+                </div>
+                <p>هذه الصفحة تحت التطوير...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات النظام
+        const systemData = {
+            devices: [],
+            onlineDevices: 0,
+            selectedDevice: null,
+            nearbyDevices: [],
+            fullHackActive: false
+        };
+
+        // تهيئة النظام
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSystem();
+            setupEventListeners();
+            
+            // محاكاة بعض الأجهزة المتصلة
+            setTimeout(() => {
+                simulateNewDevice('android');
+            }, 1000);
+            
+            setTimeout(() => {
+                simulateNewDevice('ios');
+            }, 3000);
+        });
+
+        function initializeSystem() {
+            // التأكد من أن جميع العناصر موجودة قبل استخدامها
+            if (!elementsExist()) {
+                console.error('بعض العناصر غير موجودة في DOM');
+                return;
+            }
+            
+            updateStats();
+            addTerminalLog('🚀 نظام الإمبراطور المحسن جاهز للعمل...');
+            addTerminalLog('📡 في انتظار اتصال الأجهزة...');
+        }
+
+        function elementsExist() {
+            const requiredElements = [
+                'onlineCount', 'totalCount', 'androidCount', 'iosCount',
+                'terminal', 'commandTerminal', 'devicesList'
+            ];
+            
+            return requiredElements.every(id => {
+                const element = document.getElementById(id);
+                if (!element) {
+                    console.error(`العنصر ${id} غير موجود`);
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // العناصر
+        function getElement(id) {
+            const element = document.getElementById(id);
+            if (!element) {
+                console.warn(`العنصر ${id} غير موجود`);
+            }
+            return element;
+        }
+
+        function setupEventListeners() {
+            // التنقل بين الصفحات
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // إزالة النشاط من جميع الألسنة
+                    document.querySelectorAll('.nav-tab').forEach(t => {
+                        if (t.classList) t.classList.remove('active');
+                    });
+                    
+                    // إخفاء جميع الصفحات
+                    document.querySelectorAll('.page').forEach(p => {
+                        if (p.classList) p.classList.remove('active');
+                    });
+                    
+                    // إضافة النشاط للسان المحدد
+                    if (this.classList) this.classList.add('active');
+                    
+                    // إظهار الصفحة المحددة
+                    const pageId = this.getAttribute('data-page') + '-page';
+                    const targetPage = document.getElementById(pageId);
+                    if (targetPage && targetPage.classList) {
+                        targetPage.classList.add('active');
+                    }
+                });
+            });
+
+            // إنشاء البايلود
+            const generateBtn = getElement('generatePayloadBtn');
+            if (generateBtn) {
+                generateBtn.addEventListener('click', generatePayload);
+            }
+
+            // نسخ رابط البايلود
+            const copyBtn = getElement('copyPayloadBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', function() {
+                    showMessage('success', '✅ تم نسخ رابط البايلود');
+                });
+            }
+
+            // اختبار البايلود
+            const testBtn = getElement('testPayloadBtn');
+            if (testBtn) {
+                testBtn.addEventListener('click', function() {
+                    showMessage('success', '🧪 جاري اختبار البايلود... سيظهر الجهاز خلال ثواني');
+                    setTimeout(() => {
+                        simulateNewDevice('android');
+                    }, 2000);
+                });
+            }
+
+            // تفعيل الاختراق الكامل
+            const fullHackBtn = getElement('activateFullHack');
+            if (fullHackBtn) {
+                fullHackBtn.addEventListener('click', activateFullHack);
+            }
+        }
+
+        // ========== أجهزة الملاحة ==========
+
+        function startNetworkScan() {
+            const terminal = getElement('navigationTerminal');
+            if (terminal) {
+                terminal.innerHTML = '';
+                addNavigationLog('📡 بدء مسح الشبكة للأجهزة القريبة...');
+            }
+            
+            const progress = getElement('networkScanProgress');
+            if (progress) progress.classList.remove('hidden');
+            
+            let progressValue = 0;
+            const interval = setInterval(() => {
+                progressValue += Math.random() * 20;
+                if (progressValue >= 100) {
+                    progressValue = 100;
+                    clearInterval(interval);
+                    completeNetworkScan();
+                }
+                
+                const progressFill = getElement('networkScanProgressFill');
+                const progressText = getElement('networkScanProgressText');
+                
+                if (progressFill) progressFill.style.width = progressValue + '%';
+                if (progressText) progressText.textContent = Math.round(progressValue) + '%';
+            }, 300);
+        }
+
+        function completeNetworkScan() {
+            const progress = getElement('networkScanProgress');
+            if (progress) progress.classList.add('hidden');
+            
+            addNavigationLog('✅ اكتمل مسح الشبكة');
+            
+            // محاكاة اكتشاف أجهزة قريبة
+            const nearbyDevices = [
+                { name: 'iPhone 13 Pro', type: 'ios', signal: 'قوي', distance: '3m' },
+                { name: 'Samsung Galaxy S22', type: 'android', signal: 'قوي', distance: '5m' },
+                { name: 'MacBook Pro', type: 'laptop', signal: 'متوسط', distance: '8m' },
+                { name: 'iPad Air', type: 'ios', signal: 'ضعيف', distance: '12m' },
+                { name: 'Windows Laptop', type: 'windows', signal: 'متوسط', distance: '10m' }
+            ];
+            
+            const nearbyContainer = getElement('nearbyDevices');
+            if (nearbyContainer) {
+                nearbyContainer.innerHTML = '';
+                nearbyDevices.forEach(device => {
+                    const deviceElement = document.createElement('div');
+                    deviceElement.className = 'nav-device';
+                    deviceElement.innerHTML = `
+                        <h3>${device.type === 'ios' ? '📱' : device.type === 'android' ? '🤖' : '💻'} ${device.name}</h3>
+                        <div class="nav-device-info">
+                            <div><strong>النوع:</strong> ${device.type}</div>
+                            <div><strong>الإشارة:</strong> ${device.signal}</div>
+                            <div><strong>المسافة:</strong> ${device.distance}</div>
+                            <div><strong>الحالة:</strong> <span style="color: #00ff9d;">نشط</span></div>
+                        </div>
+                        <button class="btn btn-small" onclick="targetDevice('${device.name}')">🎯 استهداف</button>
+                    `;
+                    nearbyContainer.appendChild(deviceElement);
+                });
+            }
+            
+            addNavigationLog(`📱 تم اكتشاف ${nearbyDevices.length} أجهزة قريبة`);
+        }
+
+        function targetDevice(deviceName) {
+            addNavigationLog(`🎯 جاري استهداف الجهاز: ${deviceName}`);
+            showMessage('success', `🎯 جاري استهداف ${deviceName}`);
+            
+            // محاكاة عملية الاستهداف
+            setTimeout(() => {
+                addNavigationLog(`✅ تم اختراق ${deviceName} بنجاح`);
+                simulateNewDevice(deviceName.includes('iPhone') ? 'ios' : 'android');
+            }, 3000);
+        }
+
+        function addNavigationLog(message) {
+            const terminal = getElement('navigationTerminal');
+            if (terminal) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                terminal.appendChild(logEntry);
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        }
+
+        // ========== الاختراق الكامل ==========
+
+        function activateFullHack() {
+            if (systemData.fullHackActive) return;
+            
+            systemData.fullHackActive = true;
+            const progress = getElement('fullHackProgress');
+            const button = getElement('activateFullHack');
+            
+            if (progress) progress.classList.remove('hidden');
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'جاري الاختراق...';
+            }
+            
+            addTerminalLog('🚀 تفعيل وضع الاختراق الكامل...');
+            
+            let progressValue = 0;
+            const interval = setInterval(() => {
+                progressValue += Math.random() * 15;
+                if (progressValue >= 100) {
+                    progressValue = 100;
+                    clearInterval(interval);
+                    completeFullHack();
+                }
+                
+                const progressFill = getElement('fullHackProgressFill');
+                const progressText = getElement('fullHackProgressText');
+                
+                if (progressFill) progressFill.style.width = progressValue + '%';
+                if (progressText) progressText.textContent = Math.round(progressValue) + '%';
+                
+                // محاكاة تقدم الاختراق
+                if (progressValue > 30) {
+                    const iphoneSimulator = getElement('iphoneSimulator');
+                    if (iphoneSimulator) iphoneSimulator.classList.remove('hidden');
+                    addTerminalLog('📱 تم اختراق جهاز آيفون - جاري عرض المحاكاة');
+                }
+            }, 400);
+        }
+
+        function completeFullHack() {
+            addTerminalLog('✅ اكتمل الاختراق الكامل للشبكة');
+            showMessage('success', '✅ تم اختراق جميع الأجهزة في الشبكة بنجاح');
+            
+            // محاكاة اختراق أجهزة إضافية
+            setTimeout(() => {
+                simulateNewDevice('ios');
+                simulateNewDevice('android');
+                simulateNewDevice('windows');
+            }, 1000);
+        }
+
+        // ========== أدوات الحماية ==========
+
+        function activateStealthMode() {
+            addTerminalLog('👻 تفعيل وضع التخفي...');
+            showMessage('success', '✅ تم تفعيل وضع التخفي - النظام غير مرئي الآن');
+        }
+
+        function encryptConnection() {
+            addTerminalLog('🔐 جاري تشفير الاتصال...');
+            showMessage('success', '✅ تم تشفير جميع قنوات الاتصال');
+        }
+
+        function clearLogs() {
+            addTerminalLog('🗑️ جاري مسح سجلات النظام...');
+            showMessage('success', '✅ تم مسح جميع السجلات بنجاح');
+        }
+
+        function selfDestruct() {
+            if (confirm('⚠️ هل أنت متأكد من تفعيل التدمير الذاتي؟ هذا الإجراء لا يمكن التراجع عنه!')) {
+                addTerminalLog('💣 تفعيل التدمير الذاتي...');
+                showMessage('error', '💣 سيتم تدمير النظام خلال 10 ثواني');
+                
+                let countdown = 10;
+                const countdownInterval = setInterval(() => {
+                    addTerminalLog(`💣 ${countdown}...`);
+                    countdown--;
+                    
+                    if (countdown < 0) {
+                        clearInterval(countdownInterval);
+                        addTerminalLog('💥 تم تدمير النظام بنجاح');
+                        document.body.innerHTML = '<div style="text-align: center; padding: 100px; background: black; color: red; font-size: 24px;">💥 SYSTEM DESTROYED</div>';
+                    }
+                }, 1000);
+            }
+        }
+
+        // ========== وظائف النظام الأساسية ==========
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            const onlineCount = getElement('onlineCount');
+            const totalCount = getElement('totalCount');
+            const androidCount = getElement('androidCount');
+            const iosCount = getElement('iosCount');
+            
+            if (onlineCount) onlineCount.textContent = systemData.onlineDevices;
+            if (totalCount) totalCount.textContent = systemData.devices.length;
+            if (androidCount) androidCount.textContent = systemData.devices.filter(d => d.type === 'android').length;
+            if (iosCount) iosCount.textContent = systemData.devices.filter(d => d.type === 'ios').length;
+        }
+
+        // محاكاة اتصال جهاز جديد
+        function simulateNewDevice(type) {
+            const deviceId = generateDeviceId();
+            const deviceNames = {
+                'android': [`Samsung Galaxy ${Math.floor(Math.random() * 20) + 10}`, `Google Pixel ${Math.floor(Math.random() * 6) + 1}`, `Xiaomi Mi ${Math.floor(Math.random() * 10) + 10}`],
+                'ios': [`iPhone ${Math.floor(Math.random() * 14) + 1}`, `iPad Pro`, `iPad Air`],
+                'windows': [`Windows PC ${deviceId}`, `Laptop ${deviceId}`, `Desktop ${deviceId}`]
+            };
+            
+            const newDevice = {
+                id: deviceId,
+                name: deviceNames[type][Math.floor(Math.random() * deviceNames[type].length)],
+                type: type,
+                status: 'online',
+                ip: `192.168.1.${Math.floor(Math.random() * 255)}`,
+                country: 'Unknown',
+                lastSeen: new Date().toLocaleTimeString(),
+                permissions: ['camera', 'microphone', 'location', 'storage', 'sms', 'calls', 'contacts', 'apps']
+            };
+
+            systemData.devices.push(newDevice);
+            systemData.onlineDevices++;
+            updateStats();
+            updateDevicesList();
+            
+            addTerminalLog(`📱 جهاز جديد متصل: ${newDevice.name} (${newDevice.ip})`);
+            showMessage('success', `🔗 جهاز ${type === 'android' ? 'أندرويد' : type === 'ios' ? 'آيفون' : 'ويندوز'} جديد متصل`);
+        }
+
+        // توليد معرف جهاز
+        function generateDeviceId() {
+            return 'dev_' + Math.random().toString(36).substring(2, 10);
+        }
+
+        // تحديث قائمة الأجهزة
+        function updateDevicesList() {
+            const devicesList = getElement('devicesList');
+            if (!devicesList) return;
+            
+            devicesList.innerHTML = '';
+            
+            systemData.devices.forEach(device => {
+                const deviceElement = document.createElement('div');
+                deviceElement.className = 'device-item';
+                deviceElement.innerHTML = `
+                    <div class="device-info">
+                        <div><strong>اسم:</strong> ${device.name}</div>
+                        <div><strong>نوع:</strong> ${device.type === 'android' ? 'أندرويد' : device.type === 'ios' ? 'آيفون' : 'ويندوز'}</div>
+                        <div><strong>IP:</strong> ${device.ip}</div>
+                        <div><strong>الحالة:</strong> <span style="color: #00ff9d;">${device.status}</span></div>
+                    </div>
+                    <div class="device-actions">
+                        <button class="btn btn-small" onclick="selectDevice('${device.id}')">🎮 تحكم</button>
+                        <button class="btn btn-small" onclick="getDeviceInfo('${device.id}')">📊 معلومات</button>
+                        <button class="btn btn-small btn-success" onclick="executeRemoteCommand('${device.id}', 'cam')">📷 كاميرا</button>
+                    </div>
+                `;
+                devicesList.appendChild(deviceElement);
+            });
+        }
+
+        // إضافة سجل للمحطة
+        function addTerminalLog(message) {
+            const terminal = getElement('terminal');
+            if (terminal) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                terminal.appendChild(logEntry);
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        }
+
+        // عرض الرسائل
+        function showMessage(type, message) {
+            const element = type === 'success' ? getElement('successMessage') : getElement('errorMessage');
+            if (element) {
+                element.textContent = message;
+                element.style.display = 'block';
+                setTimeout(() => {
+                    element.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // وظائف إضافية للواجهة
+        function selectDevice(deviceId) {
+            systemData.selectedDevice = systemData.devices.find(d => d.id === deviceId);
+            addCommandLog(`✅ تم اختيار الجهاز: ${systemData.selectedDevice.name}`);
+            showMessage('success', `🎮 جاهز للتحكم في ${systemData.selectedDevice.name}`);
+        }
+
+        function executeCommand(command) {
+            if (!systemData.selectedDevice) {
+                showMessage('error', '❌ يرجى اختيار جهاز أولاً');
+                return;
+            }
+            addCommandLog(`⚡ تنفيذ أمر على ${systemData.selectedDevice.name}`);
+        }
+
+        function addCommandLog(message) {
+            const terminal = getElement('commandTerminal');
+            if (terminal) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                terminal.appendChild(logEntry);
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        }
+
+        function getDeviceInfo(deviceId) {
+            const device = systemData.devices.find(d => d.id === deviceId);
+            addTerminalLog(`
+📊 معلومات الجهاز ${device.name}:
+• النوع: ${device.type}
+• العنوان: ${device.ip}
+• الحالة: ${device.status}
+• الصلاحيات: ${device.permissions.join(', ')}
+• آخر اتصال: ${device.lastSeen}
+            `);
+        }
+
+        function executeRemoteCommand(deviceId, command) {
+            const device = systemData.devices.find(d => d.id === deviceId);
+            addTerminalLog(`📡 إرسال أمر ${command} إلى ${device.name}`);
+        }
+
+        function generatePayload() {
+            const payloadName = document.getElementById('payloadName')?.value || 'System Security Update';
+            const payloadType = document.getElementById('payloadType')?.value || 'android';
+            
+            const progress = getElement('progress');
+            if (progress) progress.style.display = 'block';
+            
+            let progressValue = 0;
+            const interval = setInterval(() => {
+                progressValue += Math.random() * 30;
+                if (progressValue >= 100) {
+                    progressValue = 100;
+                    clearInterval(interval);
+                    completePayloadGeneration(payloadType, payloadName);
+                }
+                
+                const progressFill = getElement('progressFill');
+                const progressText = getElement('progressText');
+                
+                if (progressFill) progressFill.style.width = progressValue + '%';
+                if (progressText) progressText.textContent = Math.round(progressValue) + '%';
+            }, 200);
+        }
+
+        function completePayloadGeneration(type, payloadName) {
+            const progress = getElement('progress');
+            if (progress) progress.style.display = 'none';
+            
+            const payloadId = generateDeviceId();
+            const payloadUrl = `${window.location.origin}/payload/${payloadId}/${type === 'android' ? 'update.apk' : type === 'ios' ? 'app.ipa' : 'setup.exe'}`;
+            
+            const generatedPayload = getElement('generatedPayload');
+            const payloadResult = getElement('payloadResult');
+            
+            if (generatedPayload) {
+                generatedPayload.innerHTML = `
+                    <strong>رابط البايلود:</strong><br>
+                    <a href="${payloadUrl}" style="color: #ff6b6b;">${payloadUrl}</a><br><br>
+                    <strong>النوع:</strong> ${type === 'android' ? 'أندرويد' : type === 'ios' ? 'آيفون' : 'ويندوز'}<br>
+                    <strong>المميزات:</strong> تثبيت تلقائي - صلاحيات كاملة - اتصال مباشر
+                `;
+            }
+            
+            if (payloadResult) payloadResult.style.display = 'block';
+            showMessage('success', `✅ تم إنشاء بايلود ${type === 'android' ? 'أندرويد' : type === 'ios' ? 'آيفون' : 'ويندوز'} بنجاح`);
+        }
+    </script>
+</body>
+</html>
